@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -303,4 +304,311 @@ convertCurrency();
 </script>
 
 </body>
+=======
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Currency Converter</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    background: linear-gradient(135deg, #101c3a, #2563eb);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.converter {
+    background: white;
+    width: 450px;
+    padding: 35px;
+    border-radius: 18px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+}
+
+h1 {
+    text-align: center;
+    color: #172554;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #64748b;
+    margin-bottom: 30px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+    color: #334155;
+}
+
+input, select {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 16px;
+    margin-bottom: 20px;
+}
+
+.swap {
+    text-align: center;
+    margin: -5px 0 15px;
+}
+
+.swap button {
+    background: #e0e7ff;
+    color: #1d4ed8;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 50%;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.convert-btn {
+    width: 100%;
+    padding: 15px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.convert-btn:hover {
+    background: #1d4ed8;
+}
+
+.result {
+    background: #eff6ff;
+    padding: 20px;
+    border-radius: 10px;
+    margin-top: 25px;
+    text-align: center;
+}
+
+.result h2 {
+    color: #2563eb;
+    font-size: 30px;
+    margin: 10px 0;
+}
+
+.rate {
+    color: #64748b;
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+.status {
+    text-align: center;
+    font-size: 13px;
+    color: #64748b;
+    margin-top: 20px;
+}
+
+.error {
+    color: #dc2626;
+}
+</style>
+</head>
+
+<body>
+
+<div class="converter">
+
+    <h1>💱 Currency Converter</h1>
+
+    <p class="subtitle">Convert currencies using live exchange rates</p>
+
+    <label>Enter Amount</label>
+    <input type="number" id="amount" value="1" min="0.01" step="any">
+
+    <label>From Currency</label>
+    <select id="fromCurrency"></select>
+
+    <div class="swap">
+        <button onclick="swapCurrency()">⇅</button>
+    </div>
+
+    <label>To Currency</label>
+    <select id="toCurrency"></select>
+
+    <button class="convert-btn" onclick="convertCurrency()">
+        Convert Currency
+    </button>
+
+    <div class="result">
+        <p>Converted Amount</p>
+        <h2 id="convertedAmount">--</h2>
+        <p id="rate" class="rate">Exchange rate will appear here</p>
+    </div>
+
+    <div class="status" id="status">
+        Ready to convert
+    </div>
+
+</div>
+
+<script>
+
+const currencies = {
+    USD: "US Dollar",
+    INR: "Indian Rupee",
+    EUR: "Euro",
+    GBP: "British Pound",
+    AED: "UAE Dirham",
+    SGD: "Singapore Dollar",
+    AUD: "Australian Dollar",
+    CAD: "Canadian Dollar",
+    JPY: "Japanese Yen",
+    CHF: "Swiss Franc",
+    CNY: "Chinese Yuan",
+    NZD: "New Zealand Dollar",
+    SAR: "Saudi Riyal",
+    MYR: "Malaysian Ringgit",
+    THB: "Thai Baht"
+};
+
+const from = document.getElementById("fromCurrency");
+const to = document.getElementById("toCurrency");
+
+Object.entries(currencies).forEach(([code, name]) => {
+
+    from.add(new Option(`${code} - ${name}`, code));
+    to.add(new Option(`${code} - ${name}`, code));
+
+});
+
+from.value = "USD";
+to.value = "INR";
+
+
+async function convertCurrency() {
+
+    const amount = Number(document.getElementById("amount").value);
+
+    const fromCode = from.value;
+    const toCode = to.value;
+
+    const result = document.getElementById("convertedAmount");
+    const rateText = document.getElementById("rate");
+    const status = document.getElementById("status");
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+        status.textContent = "Please enter a valid amount.";
+        status.className = "status error";
+        return;
+    }
+
+    if (fromCode === toCode) {
+        result.textContent = amount.toLocaleString("en-US", {
+            maximumFractionDigits: 4
+        }) + " " + toCode;
+
+        rateText.textContent = `1 ${fromCode} = 1 ${toCode}`;
+        status.textContent = "Same currency selected.";
+        status.className = "status";
+        return;
+    }
+
+    status.textContent = "Fetching latest exchange rate...";
+    status.className = "status";
+
+    try {
+
+        const response = await fetch(
+            `https://api.frankfurter.dev/v1/latest?base=${fromCode}&symbols=${toCode}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to fetch exchange rates.");
+        }
+
+        const data = await response.json();
+
+        const exchangeRate = data.rates[toCode];
+
+        if (typeof exchangeRate !== "number") {
+            throw new Error("Exchange rate unavailable.");
+        }
+
+        const converted = amount * exchangeRate;
+
+        result.textContent =
+            converted.toLocaleString("en-US", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 4
+            }) + " " + toCode;
+
+        rateText.textContent =
+            `1 ${fromCode} = ${exchangeRate} ${toCode}`;
+
+        status.textContent =
+            "Rate date: " + data.date;
+
+        status.className = "status";
+
+    }
+
+    catch (error) {
+
+        result.textContent = "--";
+        rateText.textContent = "Exchange rate unavailable.";
+
+        status.textContent =
+            "Error: " + error.message;
+
+        status.className = "status error";
+
+    }
+
+}
+
+
+function swapCurrency() {
+
+    const temp = from.value;
+
+    from.value = to.value;
+    to.value = temp;
+
+    convertCurrency();
+
+}
+
+
+// Automatic conversion when amount or currency changes
+
+document.getElementById("amount").addEventListener(
+    "input", convertCurrency
+);
+
+from.addEventListener("change", convertCurrency);
+to.addEventListener("change", convertCurrency);
+
+
+// Initial conversion
+
+convertCurrency();
+
+</script>
+
+</body>
+>>>>>>> c9f34d5a1ac3bb07193967463bea4d9f35a2eb28
 </html>
